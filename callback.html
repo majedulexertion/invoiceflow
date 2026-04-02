@@ -34,7 +34,7 @@
       if (window.opener) {
         window.opener.postMessage(
           { type: 'INVOICEFLOW_GMAIL_TOKEN', token: token, expires: expires },
-          'https://claude.ai'
+          '*'
         );
       }
       document.getElementById('box').innerHTML =
