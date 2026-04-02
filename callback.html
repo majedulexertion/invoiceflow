@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>InvoiceFlow — Connecting Gmail...</title>
+  <style>
+    body { font-family: sans-serif; display: flex; align-items: center; justify-content: center;
+           min-height: 100vh; margin: 0; background: #f8f7f4; }
+    .box { text-align: center; padding: 40px; background: #fff; border-radius: 12px;
+           box-shadow: 0 4px 24px rgba(0,0,0,0.08); max-width: 360px; }
+    .icon { font-size: 40px; margin-bottom: 16px; }
+    h2 { margin: 0 0 8px; font-size: 18px; color: #1a1916; }
+    p  { margin: 0; font-size: 14px; color: #6b6860; }
+    .error { color: #991b1b; }
+  </style>
+</head>
+<body>
+<div class="box" id="box">
+  <div class="icon">&#x23F3;</div>
+  <h2>Connecting Gmail...</h2>
+  <p>Please wait, this window will close automatically.</p>
+</div>
+<script>
+  try {
+    var params  = new URLSearchParams(window.location.hash.slice(1));
+    var token   = params.get('access_token');
+    var expires = parseInt(params.get('expires_in') || '3600');
+    var error   = params.get('error');
+
+    if (error) {
+      document.getElementById('box').innerHTML =
+        '<div class="icon">&#x274C;</div><h2 class="error">Connection failed</h2><p class="error">' + error + '</p><p>You can close this window.</p>';
+    } else if (token) {
+      if (window.opener) {
+        window.opener.postMessage(
+          { type: 'INVOICEFLOW_GMAIL_TOKEN', token: token, expires: expires },
+          'https://claude.ai'
+        );
+      }
+      document.getElementById('box').innerHTML =
+        '<div class="icon">&#x2705;</div><h2>Gmail Connected!</h2><p>This window will close automatically.</p>';
+      setTimeout(function(){ window.close(); }, 1500);
+    } else {
+      document.getElementById('box').innerHTML =
+        '<div class="icon">&#x2753;</div><h2>No token received</h2><p>Please try connecting again and close this window.</p>';
+    }
+  } catch(e) {
+    document.getElementById('box').innerHTML =
+      '<div class="icon">&#x274C;</div><h2 class="error">Error</h2><p>' + e.message + '</p>';
+  }
+</script>
+</body>
+</html>
